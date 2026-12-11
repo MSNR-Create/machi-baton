@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>まちのバトン サンプル画面</title>
+<style>
+  :root{--ink:#243028;--muted:#6b7a6e;--line:#dfe6dd;--bg:#f7f5ef;--card:#fff;--accent:#2e7d4f;--accent-soft:#e6f2e9;--warn:#b3541e}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.6}
+  header{background:var(--accent);color:#fff;padding:18px 16px 14px}
+  header h1{margin:0;font-size:22px}
+  header p{margin:4px 0 0;font-size:14px;opacity:.92}
+  .badge{display:inline-block;background:#fff;color:var(--accent);border-radius:999px;padding:1px 10px;font-size:13px;font-weight:700;margin-left:8px;vertical-align:2px}
+  main{max-width:640px;margin:0 auto;padding:16px 14px 48px}
+  nav{display:flex;gap:8px;margin:4px 0 16px}
+  nav button{flex:1;padding:12px 4px;font-size:16px;font-weight:700;border:2px solid var(--accent);border-radius:12px;background:#fff;color:var(--accent);cursor:pointer}
+  nav button.on{background:var(--accent);color:#fff}
+  section{display:none}
+  section.on{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+  .card h2{margin:0 0 6px;font-size:18px}
+  .meta{color:var(--muted);font-size:14px}
+  .big-btn{display:block;width:100%;padding:14px;font-size:17px;font-weight:700;border:none;border-radius:12px;background:var(--accent);color:#fff;cursor:pointer;margin-top:12px}
+  .big-btn.done{background:var(--accent-soft);color:var(--accent)}
+  .row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:none}
+  .tag{font-size:13px;border-radius:999px;padding:2px 10px;background:var(--accent-soft);color:var(--accent);font-weight:700}
+  .tag.wait{background:#f7e8dd;color:var(--warn)}
+  .tag.paper{background:#eef0e6;color:#5c6650}
+  table{width:100%;border-collapse:collapse;font-size:16px}
+  th,td{padding:9px 4px;border-bottom:1px solid var(--line);text-align:left}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  label{display:block;font-size:15px;font-weight:700;margin:12px 0 4px}
+  select,input{width:100%;padding:12px;font-size:17px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
+  .check{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+  .check:last-child{border-bottom:none}
+  .check input{width:26px;height:26px;flex:none;margin-top:2px;accent-color:var(--accent)}
+  .check small{display:block;color:var(--muted);font-size:14px}
+  .note{font-size:14px;color:var(--muted)}
+  footer{max-width:640px;margin:0 auto;padding:0 14px 32px;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <h1>まちのバトン<span class="badge">サンプル</span></h1>
+  <p>さくら台自治会（ダミー）／ 会計担当：佐藤さん</p>
+</header>
+<main>
+  <nav>
+    <button id="tab-kairan" class="on" onclick="show('kairan')">回覧を見る</button>
+    <button id="tab-kaikei" onclick="show('kaikei')">会計</button>
+    <button id="tab-hiki" onclick="show('hiki')">引き継ぎ</button>
+  </nav>
+
+  <section id="kairan" class="on">
+    <div class="card">
+      <h2>年末の防犯パトロールのお知らせ</h2>
+      <p class="meta">12月20日（土）19時から ／ 会長より</p>
+      <p>集合は公民館前です。懐中電灯をお持ちください。雨の場合は中止し、ここでお知らせします。</p>
+      <button class="big-btn" id="read-btn" onclick="markRead()">見ました</button>
+    </div>
+    <div class="card">
+      <h2>世帯ごとの確認状況</h2>
+      <p class="meta">役員だけが見られます。未確認の家にだけ紙を配れます。</p>
+      <div class="row"><span>田中家</span><span class="tag">確認済み</span></div>
+      <div class="row"><span>鈴木家</span><span class="tag">確認済み</span></div>
+      <div class="row"><span>高橋家</span><span class="tag wait">まだ</span></div>
+      <div class="row"><span>渡辺家</span><span class="tag paper">紙で配布済み</span></div>
+      <div class="row"><span>山本家（あなた）</span><span class="tag wait" id="my-status">まだ</span></div>
+    </div>
+  </section>
+
+  <section id="kaikei">
+    <div class="card">
+      <h2>今年度の予算と実績</h2>
+      <table>
+        <tr><th>項目</th><th class="num">予算</th><th class="num">使った額</th></tr>
+        <tr><td>防犯灯の電気代</td><td class="num">60,000円</td><td class="num">41,280円</td></tr>
+        <tr><td>清掃・草刈り</td><td class="num">30,000円</td><td class="num" id="clean-total">12,450円</td></tr>
+        <tr><td>夏祭り</td><td class="num">80,000円</td><td class="num">76,300円</td></tr>
+        <tr><td>事務・印刷</td><td class="num">15,000円</td><td class="num">6,120円</td></tr>
+      </table>
+      <p class="note">年度末には、この表がそのまま決算書になります。</p>
+    </div>
+    <div class="card">
+      <h2>支出を記録する</h2>
+      <label for="cat">項目</label>
+      <select id="cat">
+        <option>清掃・草刈り</option>
+        <option>防犯灯の電気代</option>
+        <option>夏祭り</option>
+        <option>事務・印刷</option>
+      </select>
+      <label for="amt">金額（円）</label>
+      <input id="amt" type="number" inputmode="numeric" placeholder="例：1200">
+      <label>領収書</label>
+      <button class="big-btn done" type="button" onclick="this.textContent='領収書の写真を受け取りました（サンプル）'">写真を撮る</button>
+      <button class="big-btn" type="button" onclick="addExpense()">記録する</button>
+      <p class="note" id="expense-msg"></p>
+    </div>
+  </section>
+
+  <section id="hiki">
+    <div class="card">
+      <h2>来年度への引き継ぎ</h2>
+      <p class="meta">チェックしながら、次の担当者へ渡します。終わると前任者の権限は自動で切れます。</p>
+      <label class="check"><input type="checkbox" checked><span>通帳と印鑑を渡した<small>残高は会計画面の数字と合っています</small></span></label>
+      <label class="check"><input type="checkbox" checked><span>公民館の鍵を渡した</span></label>
+      <label class="check"><input type="checkbox"><span>市からの依頼事項を伝えた<small>来年4月に防犯灯の点検があります</small></span></label>
+      <label class="check"><input type="checkbox"><span>来年度の予算案を確認した<small>今年度の項目を引き継いで数字だけ直します</small></span></label>
+      <label class="check"><input type="checkbox"><span>役職の権限を次の人へ移した</span></label>
+    </div>
+    <div class="card">
+      <h2>去年の記録も、そのまま残ります</h2>
+      <p>役員が替わっても、回覧・会計・領収書は組織の記録として残ります。「去年どうやったか」を、前の人のスマホの中から探す必要はありません。</p>
+    </div>
+  </section>
+</main>
+<footer>
+  これは企画段階のサンプル画面です。表示されている自治会名・氏名・金額はすべてダミーで、入力した内容はどこにも送信されません。
+</footer>
+<script>
+function show(id){
+  for(const s of document.querySelectorAll('section')) s.classList.toggle('on', s.id===id);
+  for(const b of document.querySelectorAll('nav button')) b.classList.toggle('on', b.id==='tab-'+id);
+}
+function markRead(){
+  const b=document.getElementById('read-btn');
+  b.textContent='確認しました'; b.classList.add('done');
+  const st=document.getElementById('my-status');
+  st.textContent='確認済み'; st.className='tag';
+}
+let clean=12450;
+function addExpense(){
+  const amt=parseInt(document.getElementById('amt').value,10);
+  const cat=document.getElementById('cat').value;
+  const msg=document.getElementById('expense-msg');
+  if(!amt || amt<=0){ msg.textContent='金額を入れてください。'; return; }
+  if(cat==='清掃・草刈り'){
+    clean+=amt;
+    document.getElementById('clean-total').textContent=clean.toLocaleString()+'円';
+  }
+  msg.textContent=cat+'に'+amt.toLocaleString()+'円を記録しました（サンプルでは保存されません）。';
+  document.getElementById('amt').value='';
+}
+</script>
+</body>
+</html>
