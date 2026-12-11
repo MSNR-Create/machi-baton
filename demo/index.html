@@ -38,36 +38,92 @@
   .check input{width:26px;height:26px;flex:none;margin-top:2px;accent-color:var(--accent)}
   .check small{display:block;color:var(--muted);font-size:14px}
   .note{font-size:14px;color:var(--muted)}
+  .rolebar{display:flex;gap:8px;align-items:center;margin:0 0 12px}
+  .rolebar span{font-size:14px;color:var(--muted);font-weight:700}
+  .rolebar button{flex:1;padding:10px 4px;font-size:15px;font-weight:700;border:2px solid var(--line);border-radius:999px;background:#fff;color:var(--muted);cursor:pointer}
+  .rolebar button.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+  .tag.you{background:#f7e8dd;color:var(--warn)}
+  .tag.group{background:#e8eef7;color:#33507a}
+  body.user .admin-only{display:none}
+  body.admin .user-only{display:none}
+  textarea{width:100%;padding:12px;font-size:17px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-family:inherit}
   footer{max-width:640px;margin:0 auto;padding:0 14px 32px;color:var(--muted);font-size:14px}
 </style>
 </head>
-<body>
+<body class="user">
 <header>
   <h1>まちのバトン<span class="badge">サンプル</span></h1>
-  <p>さくら台自治会（ダミー）／ 会計担当：佐藤さん</p>
+  <p id="who">さくら台自治会（ダミー）／ 山本家として見ています</p>
 </header>
 <main>
+  <div class="rolebar">
+    <span>画面の切り替え</span>
+    <button id="role-user" class="on" onclick="setRole('user')">利用者画面</button>
+    <button id="role-admin" onclick="setRole('admin')">管理者画面</button>
+  </div>
   <nav>
-    <button id="tab-kairan" class="on" onclick="show('kairan')">回覧を見る</button>
+    <button id="tab-kairan" class="on" onclick="show('kairan')">掲示板</button>
     <button id="tab-kaikei" onclick="show('kaikei')">会計</button>
-    <button id="tab-hiki" onclick="show('hiki')">引き継ぎ</button>
+    <button id="tab-hiki" class="admin-only" onclick="show('hiki')">引き継ぎ</button>
+    <button id="tab-kanri" class="admin-only" onclick="show('kanri')">管理</button>
   </nav>
 
   <section id="kairan" class="on">
+    <div class="card admin-only">
+      <h2>掲示板に投稿する</h2>
+      <label for="dest">宛先</label>
+      <select id="dest" onchange="destChange()">
+        <option value="">宛先を選んでください</option>
+        <option value="all">全員</option>
+        <option value="group">班ごと（3班）</option>
+        <option value="officer">役員のみ</option>
+        <option value="one">個別の世帯</option>
+      </select>
+      <div id="dest-one" style="display:none">
+        <label for="dest-house">届ける世帯</label>
+        <select id="dest-house">
+          <option>田中家（3班）</option><option>鈴木家（3班）</option><option>高橋家（3班）</option><option>渡辺家（3班）</option><option>山本家（3班）</option>
+        </select>
+      </div>
+      <label for="post-title">題名</label>
+      <input id="post-title" type="text" placeholder="例：公民館の大掃除のお知らせ">
+      <label for="post-body">本文</label>
+      <textarea id="post-body" rows="3" placeholder="短くて構いません"></textarea>
+      <button class="big-btn" type="button" id="post-btn" onclick="postBoard()">届く相手を確認する</button>
+      <div id="post-confirm" style="display:none">
+        <p id="post-confirm-text" style="font-weight:700"></p>
+        <button class="big-btn" type="button" onclick="sendBoard()">この相手に届ける</button>
+        <button class="big-btn done" type="button" onclick="backBoard()">戻って直す</button>
+      </div>
+      <p class="note" id="post-msg"></p>
+      <button class="big-btn done" type="button" id="post-cancel" style="display:none" onclick="cancelBoard()">送信を取り消す</button>
+    </div>
     <div class="card">
-      <h2>年末の防犯パトロールのお知らせ</h2>
-      <p class="meta">12月20日（土）19時から ／ 会長より</p>
+      <h2>年末の防犯パトロールのお知らせ <span class="tag">全員宛</span></h2>
+      <p class="meta">12月20日（土）19時から ／ 会長・山本さんより</p>
       <p>集合は公民館前です。懐中電灯をお持ちください。雨の場合は中止し、ここでお知らせします。</p>
       <button class="big-btn" id="read-btn" onclick="markRead()">見ました</button>
     </div>
     <div class="card">
+      <h2>会費の確認のお願い <span class="tag you">あなた宛</span></h2>
+      <p class="meta">会計・佐藤さんより ／ 他の世帯には見えません</p>
+      <p>今年度の自治会費（3,000円）の確認がまだ取れていません。行き違いでしたらご容赦ください。集金は今週末、班長が伺います。</p>
+      <button class="big-btn done" type="button" onclick="this.textContent='確認しました'">見ました</button>
+      <button class="big-btn done user-only" type="button" onclick="this.textContent='返信欄が開きます（サンプル）'">返信する</button>
+    </div>
+    <div class="card">
+      <h2>3班の集金当番について <span class="tag group">3班宛</span></h2>
+      <p class="meta">3班班長・鈴木さんより</p>
+      <p>今月の集金当番は山本家です。集金袋は公民館の棚にあります。</p>
+    </div>
+    <div class="card admin-only">
       <h2>世帯ごとの確認状況</h2>
       <p class="meta">役員だけが見られます。未確認の家にだけ紙を配れます。</p>
       <div class="row"><span>田中家</span><span class="tag">確認済み</span></div>
       <div class="row"><span>鈴木家</span><span class="tag">確認済み</span></div>
-      <div class="row"><span>高橋家</span><span class="tag wait">まだ</span></div>
+      <div class="row"><span>高橋家</span><span class="tag wait">未確認</span></div>
       <div class="row"><span>渡辺家</span><span class="tag paper">紙で配布済み</span></div>
-      <div class="row"><span>山本家（あなた）</span><span class="tag wait" id="my-status">まだ</span></div>
+      <div class="row"><span>山本家（あなた）</span><span class="tag wait" id="my-status">未確認</span></div>
     </div>
   </section>
 
@@ -83,7 +139,12 @@
       </table>
       <p class="note">年度末には、この表がそのまま決算書になります。</p>
     </div>
-    <div class="card">
+    <div class="card user-only">
+      <h2>あなたの世帯の会費</h2>
+      <div class="row"><span>今年度の自治会費 3,000円</span><span class="tag wait">確認中</span></div>
+      <p class="note">他の世帯の納入状況は表示されません。</p>
+    </div>
+    <div class="card admin-only">
       <h2>支出を記録する</h2>
       <label for="cat">項目</label>
       <select id="cat">
@@ -116,6 +177,21 @@
       <p>役員が替わっても、回覧・会計・領収書は組織の記録として残ります。「去年どうやったか」を、前の人のスマホの中から探す必要はありません。</p>
     </div>
   </section>
+  <section id="kanri">
+    <div class="card">
+      <h2>管理メニュー</h2>
+      <p class="meta">役員だけが入れる画面です。役職ごとに、見える範囲が分かれます（権限の判定はサーバー側で行います）。</p>
+      <div class="row"><span>名簿の管理</span><span class="tag">会長・副会長</span></div>
+      <div class="row"><span>未納世帯の一覧</span><span class="tag">会長・会計のみ</span></div>
+      <div class="row"><span>役職権限の付与・年度切替</span><span class="tag">本人＋役員1名の確認</span></div>
+      <div class="row"><span>データの書き出し</span><span class="tag">承認＋暗号化＋ログ</span></div>
+      <div class="row"><span>会計の確認（登録とは別の役職）</span><span class="tag">会長</span></div>
+    </div>
+    <div class="card">
+      <h2>退任したら</h2>
+      <p>年度が替わって権限が移ると、この管理画面には入れなくなります。一般世帯としての利用者画面は、そのまま使えます。</p>
+    </div>
+  </section>
 </main>
 <footer>
   これは企画段階のサンプル画面です。表示されている自治会名・氏名・金額はすべてダミーで、入力した内容はどこにも送信されません。
@@ -131,17 +207,58 @@ function markRead(){
   const st=document.getElementById('my-status');
   st.textContent='確認済み'; st.className='tag';
 }
+function setRole(role){
+  document.body.className=role;
+  document.getElementById('role-user').classList.toggle('on', role==='user');
+  document.getElementById('role-admin').classList.toggle('on', role==='admin');
+  document.getElementById('who').textContent = role==='admin'
+    ? 'さくら台自治会（ダミー）／ 会長・山本さんとして見ています（山本家）'
+    : 'さくら台自治会（ダミー）／ 山本家として見ています';
+  if(role==='user' && document.getElementById('kanri').classList.contains('on')) show('kairan');
+}
+function destChange(){
+  document.getElementById('dest-one').style.display =
+    document.getElementById('dest').value==='one' ? 'block' : 'none';
+}
+let pendingPost=null;
+function postBoard(){
+  const dest=document.getElementById('dest');
+  const msg=document.getElementById('post-msg');
+  const title=document.getElementById('post-title').value.trim();
+  if(!dest.value){ msg.textContent='宛先を選んでください。'; return; }
+  if(!title){ msg.textContent='題名を入れてください。'; return; }
+  const label=dest.options[dest.selectedIndex].text;
+  const who = dest.value==='one' ? document.getElementById('dest-house').value+'だけ' : label;
+  pendingPost={title:title, who:who};
+  document.getElementById('post-confirm-text').textContent=
+    '「'+title+'」は、'+who+'に届きます。よろしいですか。';
+  document.getElementById('post-confirm').style.display='block';
+  document.getElementById('post-btn').style.display='none';
+  msg.textContent='';
+}
+function backBoard(){
+  document.getElementById('post-confirm').style.display='none';
+  document.getElementById('post-btn').style.display='block';
+  pendingPost=null;
+}
+function sendBoard(){
+  if(!pendingPost) return;
+  document.getElementById('post-msg').textContent=
+    '「'+pendingPost.title+'」を'+pendingPost.who+'に届けました（サンプルでは保存されません）。';
+  document.getElementById('post-cancel').style.display='block';
+  backBoard();
+}
+function cancelBoard(){
+  document.getElementById('post-msg').textContent='送信を取り消しました。相手には届いていません。';
+  document.getElementById('post-cancel').style.display='none';
+}
 let clean=12450;
 function addExpense(){
   const amt=parseInt(document.getElementById('amt').value,10);
   const cat=document.getElementById('cat').value;
   const msg=document.getElementById('expense-msg');
   if(!amt || amt<=0){ msg.textContent='金額を入れてください。'; return; }
-  if(cat==='清掃・草刈り'){
-    clean+=amt;
-    document.getElementById('clean-total').textContent=clean.toLocaleString()+'円';
-  }
-  msg.textContent=cat+'に'+amt.toLocaleString()+'円を記録しました（サンプルでは保存されません）。';
+  msg.textContent=cat+'に'+amt.toLocaleString()+'円を記録しました。会長の確認が終わるまで「確認待ち」として扱い、実績の数字には入りません（サンプルでは保存されません）。';
   document.getElementById('amt').value='';
 }
 </script>
