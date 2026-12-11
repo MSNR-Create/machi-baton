@@ -56,6 +56,16 @@
   <p id="who">さくら台自治会（ダミー）／ 山本家として見ています</p>
 </header>
 <main>
+  <div class="card">
+    <h2>入口</h2>
+    <p class="meta">実際の運用では、どちらもIDとパスワードで入ります。パスキー（指紋・顔認証）の設定もできます。このサンプルではID・パスワードなしで触れます。</p>
+    <label for="login-id">ID</label>
+    <input id="login-id" type="text" placeholder="サンプルでは入力不要です" disabled>
+    <label for="login-pass">パスワード</label>
+    <input id="login-pass" type="password" placeholder="サンプルでは入力不要です" disabled>
+    <button class="big-btn" type="button" onclick="setRole('user')">利用者として入る</button>
+    <button class="big-btn done" type="button" onclick="setRole('admin')">管理者として入る（パスキー／二要素認証）</button>
+  </div>
   <div class="rolebar">
     <span>画面の切り替え</span>
     <button id="role-user" class="on" onclick="setRole('user')">利用者画面</button>
@@ -69,6 +79,40 @@
   </nav>
 
   <section id="kairan" class="on">
+    <div class="card user-only">
+      <h2>掲示板に投稿する</h2>
+      <label for="u-dest">宛先</label>
+      <select id="u-dest" onchange="document.getElementById('u-one').style.display=this.value==='one'?'block':'none'">
+        <option value="">宛先を選んでください</option>
+        <option value="all">全体へ知らせたいこと（全員宛）</option>
+        <option value="group">班へ知らせたいこと（3班宛）</option>
+        <option value="officer">役員へ伝えたいこと（相談・連絡）</option>
+        <option value="one">特定の利用者へ伝えたいこと（個別宛）</option>
+      </select>
+      <div id="u-one" style="display:none">
+        <label for="u-house">届ける相手</label>
+        <select id="u-house"><option>田中家（3班）</option><option>鈴木家（3班）</option><option>高橋家（3班）</option><option>渡辺家（3班）</option></select>
+        <p class="note">個別宛には通報と受信拒否（ブロック）があります。</p>
+      </div>
+      <label for="u-title">題名</label>
+      <input id="u-title" type="text" placeholder="例：公園で鍵を拾いました">
+      <label for="u-body">本文</label>
+      <textarea id="u-body" rows="3" placeholder="短くて構いません"></textarea>
+      <button class="big-btn" type="button" id="u-btn" onclick="userPost()">届く相手を確認する</button>
+      <div id="u-confirm" style="display:none">
+        <p id="u-confirm-text" style="font-weight:700"></p>
+        <button class="big-btn" type="button" onclick="userSend()">この相手に届ける</button>
+        <button class="big-btn done" type="button" onclick="document.getElementById('u-confirm').style.display='none';document.getElementById('u-btn').style.display='block'">戻って直す</button>
+      </div>
+      <p class="note" id="u-msg"></p>
+    </div>
+    <div class="card">
+      <h2>市の広報：年末年始のごみ収集について <span class="tag group">市役所RSS</span></h2>
+      <p class="meta">出典：市役所サイト（自動取り込み、12月10日）</p>
+      <p>12月29日から1月3日まで収集はありません。詳しくは市のページをご覧ください。</p>
+      <p><a href="#" onclick="return false">元のページを開く（サンプルではリンク先なし）</a></p>
+      <p class="note admin-only">取り込み設定：役員が確認してから公開（自動公開にもできます）</p>
+    </div>
     <div class="card admin-only">
       <h2>掲示板に投稿する</h2>
       <label for="dest">宛先</label>
@@ -164,6 +208,20 @@
 
   <section id="hiki">
     <div class="card">
+      <h2>引き継ぎを始める</h2>
+      <label for="hiki-mode">次の担当者の決め方</label>
+      <select id="hiki-mode" onchange="hikiMode()">
+        <option value="order">順番制（名簿の順に候補を示す）</option>
+        <option value="nominate">指名制（現役員が指名する）</option>
+      </select>
+      <div id="hiki-nominate" style="display:none">
+        <label for="hiki-house">指名する世帯</label>
+        <select id="hiki-house"><option>田中家（3班）</option><option>鈴木家（3班）</option><option>高橋家（3班）</option><option>渡辺家（3班）</option></select>
+      </div>
+      <p class="note" id="hiki-next">次の候補：高橋家（候補本人と役員にだけ表示されます）。理由を言わずに辞退できます。</p>
+      <p class="note">本人の承諾と、もう1名の役員の確認が揃ってから権限が移ります。</p>
+    </div>
+    <div class="card">
       <h2>来年度への引き継ぎ</h2>
       <p class="meta">チェックしながら、次の担当者へ渡します。終わると前任者の権限は自動で切れます。</p>
       <label class="check"><input type="checkbox" checked><span>通帳と印鑑を渡した<small>残高は会計画面の数字と合っています</small></span></label>
@@ -186,6 +244,42 @@
       <div class="row"><span>役職権限の付与・年度切替</span><span class="tag">本人＋役員1名の確認</span></div>
       <div class="row"><span>データの書き出し</span><span class="tag">承認＋暗号化＋ログ</span></div>
       <div class="row"><span>会計の確認（登録とは別の役職）</span><span class="tag">会長</span></div>
+    </div>
+    <div class="card">
+      <h2>回覧を作成する</h2>
+      <label for="kairan-title">題名</label>
+      <input id="kairan-title" type="text" placeholder="例：1月の回覧">
+      <label for="kairan-dest">配る相手</label>
+      <select id="kairan-dest"><option>全世帯</option><option>班ごと</option></select>
+      <button class="big-btn" type="button" onclick="makeKairan()">回覧を作成</button>
+      <p class="note" id="kairan-msg"></p>
+    </div>
+    <div class="card">
+      <h2>項目を追加する</h2>
+      <label for="item-kind">種類</label>
+      <select id="item-kind"><option>会計の項目</option><option>引き継ぎチェックリストの項目</option><option>掲示板の分類</option></select>
+      <label for="item-name">項目名</label>
+      <input id="item-name" type="text" placeholder="例：用水路の清掃">
+      <button class="big-btn" type="button" onclick="addItem()">項目を追加</button>
+      <p class="note" id="item-msg"></p>
+    </div>
+    <div class="card">
+      <h2>運用の2パターン</h2>
+      <p class="meta">パターンA：自治会ごとに管理（この自治会の管理者だけが管理します）。パターンB：いくつかの自治会をまとめて管理（連合会・自治体が土台を用意します）。どちらでも記録は各自治会のもので、移行時はデータを書き出して移せます。</p>
+      <label for="pattern">この団体のパターン</label>
+      <select id="pattern" onchange="document.getElementById('pattern-msg').textContent=this.value==='a'?'パターンA：自治会ごとに管理しています。':'パターンB：連合の土台の上で管理しています。名簿・未納・個別連絡は連合側に見えません。'">
+        <option value="a">A：自治会ごとに管理</option>
+        <option value="b">B：いくつかの自治会をまとめて管理</option>
+      </select>
+      <p class="note" id="pattern-msg">パターンA：自治会ごとに管理しています。</p>
+    </div>
+    <div class="card">
+      <h2>マスター管理（町全体・連合）</h2>
+      <p class="meta">パターンBで使う、連合会・自治体側の別画面の見本です。自治会の管理者には表示されません。</p>
+      <div class="row"><span>自治会の新規作成・初期設定</span><span class="tag">マスター</span></div>
+      <div class="row"><span>町全体への一斉お知らせ</span><span class="tag">マスター</span></div>
+      <div class="row"><span>団体ごとの利用状況（集計のみ）</span><span class="tag">マスター</span></div>
+      <div class="row"><span>名簿の詳細・未納一覧・個別連絡</span><span class="tag wait">マスターでも見えない</span></div>
     </div>
     <div class="card">
       <h2>退任したら</h2>
@@ -214,7 +308,7 @@ function setRole(role){
   document.getElementById('who').textContent = role==='admin'
     ? 'さくら台自治会（ダミー）／ 会長・山本さんとして見ています（山本家）'
     : 'さくら台自治会（ダミー）／ 山本家として見ています';
-  if(role==='user' && document.getElementById('kanri').classList.contains('on')) show('kairan');
+  if(role==='user' && (document.getElementById('kanri').classList.contains('on') || document.getElementById('hiki').classList.contains('on'))) show('kairan');
 }
 function destChange(){
   document.getElementById('dest-one').style.display =
@@ -251,6 +345,47 @@ function sendBoard(){
 function cancelBoard(){
   document.getElementById('post-msg').textContent='送信を取り消しました。相手には届いていません。';
   document.getElementById('post-cancel').style.display='none';
+}
+let pendingUserPost=null;
+function userPost(){
+  const dest=document.getElementById('u-dest');
+  const title=document.getElementById('u-title').value.trim();
+  const msg=document.getElementById('u-msg');
+  if(!dest.value){ msg.textContent='宛先を選んでください。'; return; }
+  if(!title){ msg.textContent='題名を入れてください。'; return; }
+  const who = dest.value==='one' ? document.getElementById('u-house').value+'だけ' : dest.options[dest.selectedIndex].text;
+  pendingUserPost={title:title, who:who};
+  document.getElementById('u-confirm-text').textContent='「'+title+'」は、'+who+'に届きます。よろしいですか。';
+  document.getElementById('u-confirm').style.display='block';
+  document.getElementById('u-btn').style.display='none';
+  msg.textContent='';
+}
+function userSend(){
+  if(!pendingUserPost) return;
+  document.getElementById('u-msg').textContent='「'+pendingUserPost.title+'」を'+pendingUserPost.who+'に届けました（サンプルでは保存されません）。全体宛・班宛は、団体によっては役員の承認後に公開されます。';
+  document.getElementById('u-confirm').style.display='none';
+  document.getElementById('u-btn').style.display='block';
+  pendingUserPost=null;
+}
+function makeKairan(){
+  const title=document.getElementById('kairan-title').value.trim();
+  const msg=document.getElementById('kairan-msg');
+  if(!title){ msg.textContent='題名を入れてください。'; return; }
+  msg.textContent='回覧「'+title+'」を作成しました。未確認の世帯にだけ紙を配れます（サンプルでは保存されません）。';
+}
+function hikiMode(){
+  const mode=document.getElementById('hiki-mode').value;
+  document.getElementById('hiki-nominate').style.display = mode==='nominate' ? 'block' : 'none';
+  document.getElementById('hiki-next').textContent = mode==='order'
+    ? '次の候補：高橋家（候補本人と役員にだけ表示されます）。理由を言わずに辞退できます。'
+    : '指名された本人へ承諾の確認が届きます。';
+}
+function addItem(){
+  const kind=document.getElementById('item-kind').value;
+  const name=document.getElementById('item-name').value.trim();
+  const msg=document.getElementById('item-msg');
+  if(!name){ msg.textContent='項目名を入れてください。'; return; }
+  msg.textContent=kind+'に「'+name+'」を追加しました（サンプルでは保存されません）。';
 }
 let clean=12450;
 function addExpense(){
