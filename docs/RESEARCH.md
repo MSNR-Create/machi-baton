@@ -51,6 +51,8 @@
   https://note.com/msnr_create/n/n0c8abc0719ec
 - 第2回「引き継ぎは、渡すものではなく、移すもの」（2026-12-11公開）
   https://note.com/msnr_create/n/n00a640c6e7ba
+- 第3回「会計は、数字を入れる仕事ではなかった」（2026-12-18公開）
+  https://note.com/msnr_create/n/n1cbc8115a3fb
 
 ## 調査メモ
 
