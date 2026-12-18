@@ -144,7 +144,7 @@
     </div>
     <div class="card">
       <h2>年末の防犯パトロールのお知らせ <span class="tag">全員宛</span></h2>
-      <p class="meta">12月20日（土）19時から ／ 会長・山本さんより</p>
+      <p class="meta">12月20日（日）19時から ／ 会長・山本さんより</p>
       <p>集合は公民館前です。懐中電灯をお持ちください。雨の場合は中止し、ここでお知らせします。</p>
       <button class="big-btn" id="read-btn" onclick="markRead()">見ました</button>
     </div>
@@ -199,10 +199,40 @@
       </select>
       <label for="amt">金額（円）</label>
       <input id="amt" type="number" inputmode="numeric" placeholder="例：1200">
+      <label for="summary">何に使いましたか（摘要）</label>
+      <input id="summary" type="text" placeholder="例：公園の草刈り用ゴミ袋 20枚">
       <label>領収書</label>
-      <button class="big-btn done" type="button" onclick="this.textContent='領収書の写真を受け取りました（サンプル）'">写真を撮る</button>
+      <button class="big-btn done" type="button" id="receipt-btn" onclick="this.textContent='領収書の写真を受け取りました（サンプル）'">写真を撮る</button>
+      <label for="receipt-memo">領収書が出ない場合のメモ（金額・日付・用途）</label>
+      <input id="receipt-memo" type="text" placeholder="例：12月18日、公民館の電球 800円">
+      <p class="note">領収書の写真か、このメモのどちらかが必要です。どちらもない支出は記録できません。</p>
+      <label class="check"><input type="checkbox" id="advance" onchange="document.getElementById('advance-fields').style.display=this.checked?'block':'none'"><span>立替払いです<small>立替は例外扱いです。理由と精算の期限を記録し、未精算のまま年度をまたがないようにします。</small></span></label>
+      <div id="advance-fields" style="display:none">
+        <label for="advance-reason">立替の理由</label>
+        <input id="advance-reason" type="text" placeholder="例：急ぎの修理で現金が必要だった">
+        <label for="advance-due">精算の期限</label>
+        <input id="advance-due" type="date">
+      </div>
       <button class="big-btn" type="button" onclick="addExpense()">記録する</button>
       <p class="note" id="expense-msg"></p>
+    </div>
+    <div class="card admin-only">
+      <h2>今月の照合</h2>
+      <p class="meta">帳簿と、手元の現金と、通帳の残高が合っているかを毎月確かめます。年度末に一年分を追うより、差が小さいうちに見つけるためです。</p>
+      <div class="row"><span>帳簿の残高</span><span>182,430円</span></div>
+      <div class="row"><span>手元の現金</span><span>5,000円</span></div>
+      <div class="row"><span>通帳の残高</span><span>177,430円</span></div>
+      <div class="row"><span>差額</span><span class="tag">0円（合っています）</span></div>
+      <button class="big-btn done" type="button" onclick="this.textContent='今月を締めました。締めた月の修正は取消＋再登録で履歴が残ります（サンプル）'">今月を締める</button>
+    </div>
+    <div class="card admin-only">
+      <h2>監査の準備</h2>
+      <p class="meta">監事（監査役）が読み取り専用で確かめる画面の見本です（このサンプルでは会長画面にも表示しています）。普段からこの一覧が空に近ければ、監査の日は確認だけで済みます。</p>
+      <div class="row"><span>領収書もメモもない支出（紙帳簿から取り込んだ既存記録）</span><span class="tag wait">1件</span></div>
+      <div class="row"><span>確認待ちの支出（登録と確認は別の役職）</span><span class="tag wait">2件</span></div>
+      <div class="row"><span>未精算の立替</span><span class="tag">0件</span></div>
+      <div class="row"><span>残高の差異</span><span class="tag">0円</span></div>
+      <p class="note">補助金の収入と対象の支出は相殺せず、両方を記録します。補助金関係の書類の保存期間は自治体の条件で異なるため、団体ごとに設定できます。</p>
     </div>
   </section>
 
@@ -387,14 +417,26 @@ function addItem(){
   if(!name){ msg.textContent='項目名を入れてください。'; return; }
   msg.textContent=kind+'に「'+name+'」を追加しました（サンプルでは保存されません）。';
 }
-let clean=12450;
 function addExpense(){
   const amt=parseInt(document.getElementById('amt').value,10);
   const cat=document.getElementById('cat').value;
+  const summary=document.getElementById('summary').value.trim();
+  const advance=document.getElementById('advance').checked;
+  const memo=document.getElementById('receipt-memo').value.trim();
+  const receipt=document.getElementById('receipt-btn').textContent.indexOf('受け取りました')>=0;
   const msg=document.getElementById('expense-msg');
   if(!amt || amt<=0){ msg.textContent='金額を入れてください。'; return; }
-  msg.textContent=cat+'に'+amt.toLocaleString()+'円を記録しました。会長の確認が終わるまで「確認待ち」として扱い、実績の数字には入りません（サンプルでは保存されません）。';
+  if(!summary){ msg.textContent='何に使ったか（摘要）を入れてください。来年の役員と監査のために必要です。'; return; }
+  if(!receipt && !memo){ msg.textContent='領収書の写真か、金額・日付・用途のメモのどちらかを入れてください。'; return; }
+  if(advance && (!document.getElementById('advance-reason').value.trim() || !document.getElementById('advance-due').value)){ msg.textContent='立替の理由と精算の期限を入れてください。'; return; }
+  msg.textContent=cat+'に'+amt.toLocaleString()+'円（'+summary+'）を記録しました。'
+    +(advance?'立替として未精算一覧に入ります。精算の期限を忘れずに。':'')
+    +'登録者とは別の役職の確認が終わるまで「確認待ち」として扱い、実績の数字には入りません（サンプルでは保存されません）。';
   document.getElementById('amt').value='';
+  document.getElementById('summary').value='';
+  document.getElementById('receipt-memo').value='';
+  document.getElementById('advance').checked=false;
+  document.getElementById('advance-fields').style.display='none';
 }
 </script>
 </body>
